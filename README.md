@@ -4,11 +4,24 @@ Type `$ps2 grandma outruns the cops` in Codex and get a finished vertical animat
 
 ![All the styles, looping: ps2, sims, roblox, anthropic, vox, low-poly, minecraft, zach-3d-films, kurzgesagt, dan-koe, stick-figure, map-route, breakdown, graph, minimalistic-graphics](docs/all-styles.gif)
 
-## About this fork
+## What changed in this fork
 
-This is a fork of [Artem Novitckii’s Claude animation skills](https://github.com/artemnovitckii/claude-animation-skills). It installs native Codex skills and adds Italian on-screen text, number formatting for `$graph`, and Italian narration with timed captions.
+Based on [Artem Novitckii’s Claude animation skills](https://github.com/artemnovitckii/claude-animation-skills).
 
-Try `$graph Mostra la crescita degli iscritti da 1.200 a 2.500 in italiano`. For Italian voiceovers, run `./install.sh --voice` once, even if you have the older English-only timing model. Ask for Sara (`if_sara`) or Nicola (`im_nicola`).
+- **Codex** — `./install.sh` links skills into `~/.agents/skills/` and skips existing entries.
+- **Italian** — Adds on-screen text, number formatting for `$graph` and narration with timed captions.
+
+## Supported languages
+
+Choose the language in your prompt. To switch, try `Rifai lo stesso video in italiano con la voce di Sara` or `Remake it in English with Michael’s voice`.
+
+| Language | `$graph` number format | Kokoro voice examples |
+|---|---|---|
+| English | `en-US` (default) → 12,500 | Michael (`am_michael`, default) |
+| Italian | `it-IT` → 12.500 | Sara (`if_sara`), Nicola (`im_nicola`) |
+
+- **On-screen text** — You can request other languages too, depending on font support. In `$graph` specs, `"locale": "it-IT"` changes only the number format.
+- **Narration and timed captions** — `$stick-figure` and `$zach-3d-films` support English and Italian. The voice controls pronunciation. Run `./install.sh --voice` once for both languages, including when upgrading from the English-only timing model.
 
 ## The styles
 
@@ -43,7 +56,7 @@ cd ~/codex-animation-skills && ./install.sh
 Open Codex in your project and type `$` to select a skill. If the new skills are missing, restart Codex.
 
 - **Update:** `git pull && ./install.sh`
-- **Voice:** `$stick-figure` and `$zach-3d-films` need a free voice and word timings. They run on your computer with no API key. Run `./install.sh --voice` once (about 1 GB). It needs Python 3.10 to 3.13; macOS's own `python3` is 3.9, so run `brew install python@3.12` if you have nothing newer, and the setup finds it.
+- **[Voice and captions](#supported-languages)** — `./install.sh --voice` needs Python 3.10–3.13 and downloads about 1 GB. Both run locally without an API key.
 - **Windows:** `$zach-d-films` has its own PowerShell setup (`kit\setup.ps1`, see the "On Windows" section of its `SKILL.md`), and the older quick skills have been run from Git Bash. The rest is only tested on macOS and Linux.
 - **Slow downloads:** if IPv6 stalls on your network, the setup switches to IPv4 by itself. `ANIM_IPV4=1 ./install.sh` forces it.
 
