@@ -18,7 +18,7 @@ description: Makes a code-animated stick-figure explainer reel (9:16, 30 to 45 s
 A worked example comes with it: `engine/template` is a finished 37 s reel, "What if pirate eye patches had nothing to do with missing eyes?"
 
 ## First use
-Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged. For Italian narration, write the script and captions in Italian and pass `if_sara` or `im_nicola` as the first argument to `tts_kokoro.py`.
+Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged. Match the narration and captions to the requested language. For Italian with Kokoro, pass `if_sara` or `im_nicola` as the first argument to `tts_kokoro.py`.
 ```bash
 SKILL_DIR="$(cd "<base directory of this skill>" && pwd -P)"
 ENGINE="$SKILL_DIR/engine"
@@ -27,7 +27,12 @@ KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],
 PY="$KIT/.venv/bin/python"; export NODE_PATH="$KIT/node_modules"
 ```
 Needs ffmpeg, Node and Python 3.10–3.13 for the voice tools. To see the example: `cp -r "$ENGINE/template" ~/reels/pirate && bash "$ENGINE/make.sh" ~/reels/pirate`.
-For Qwen3-TTS on Apple Silicon, also run `bash "$KIT/setup.sh" --qwen`; it uses `"$KIT/.venv/qwen/bin/python"` instead of `$PY`.
+
+### Qwen3-TTS on Apple Silicon
+
+Run `bash "$KIT/setup.sh" --qwen` once if needed. From the project folder, run `"$KIT/.venv/qwen/bin/python" "$KIT/tts_qwen.py" --voice it-male` for Italian male narration. For other voices, substitute `it-female`, `en-male` or `en-female` as requested. Use `$PY` for word timings.
+
+The `it-male` preset uses a radio voice with seed 61. When drafting Italian narration, end statements with periods, keep question marks for questions and reserve exclamation marks for strong emphasis. Preserve the user's wording and punctuation. Listen for a clear finish to each statement, especially the last one, before timing captions.
 
 ## How it fits together
 A reel is one folder:
@@ -45,7 +50,7 @@ A reel is one folder:
 1. **Script.** About 110 to 120 words for 38 to 40 seconds, one idea per sentence: a "what if" hook, the common belief, a turn on "But", examples that build, one shot that shows the mechanism, and a payoff that answers the hook. Show it to the user before animating.
 2. **Facts.** Check every claim with sources. Hedge theories ("scientists think").
 3. **Folder.** `cp -r "$ENGINE/template" <reel>`, then empty its `audio/` and replace `script.json` (and `captions.json`).
-4. **Voice.** In the folder: `"$PY" "$ENGINE/tools/tts_kokoro.py"` (free), the user's own recording, or ElevenLabs with `ELEVENLABS_API_KEY` (`"$PY" "$ENGINE/tools/tts_elevenlabs.py" audio/vo_el.mp3`). For Qwen3-TTS on Apple Silicon, run `"$KIT/.venv/qwen/bin/python" "$KIT/tts_qwen.py" --voice en-female` (or `it-male`, `it-female` or `en-male`); it writes `audio/vo_qwen.wav`. Put the take at `audio/vo.wav` (for Kokoro, copy `audio/vo_kokoro.wav`; for Qwen, copy `audio/vo_qwen.wav`), then `"$PY" "$ENGINE/tools/align.py" audio/vo.wav` and read the word times in `audio/words_new.json`.
+4. **Voice.** In the folder: `"$PY" "$ENGINE/tools/tts_kokoro.py"` (free), the user's own recording, or ElevenLabs with `ELEVENLABS_API_KEY` (`"$PY" "$ENGINE/tools/tts_elevenlabs.py" audio/vo_el.mp3`). For Qwen, follow the “Qwen3-TTS on Apple Silicon” section above to generate `audio/vo_qwen.wav`. Put the take at `audio/vo.wav` (for Kokoro, copy `audio/vo_kokoro.wav`; for Qwen, copy `audio/vo_qwen.wav`), then `"$PY" "$ENGINE/tools/align.py" audio/vo.wav` and read the word times in `audio/words_new.json`.
 5. **Shots.** Rewrite `web/shots.js`: about 10 to 12 setups, most 2 to 4 s, the explainer shot longer. A new idea gets a new setup. Start the hook in action on frame 1. Keep faces and key props out of the caption band (y about 1250 to 1420) and inside Instagram's safe area (x 100 to 980, y 220 to 1500).
 6. **Stills.** From the folder: `node "$ENGINE/tools/render.js" stills 1.5,4.2,9.0` writes `stills/`. Look at the busiest moments and fix them before a full render.
 7. **Sound.** Edit the cues in `audio.py` against the word times.

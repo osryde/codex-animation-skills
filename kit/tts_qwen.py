@@ -9,7 +9,7 @@ from mlx_audio.tts.utils import load_model
 
 MODEL = "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit"
 VOICES = {
-    "it-male": ("Italian", 9, "Young Italian man. Native Italian speaker, neutral Italian accent. Clear and crisp speech, catchy, upbeat, casual, speaks quickly with a natural smile. High quality recording."),
+    "it-male": ("Italian", 61, "A young male native Italian from Italy. Natural Italian radio voice. Rapid, bright, confident and smiling. Chatty, casual, lively."),
     "it-female": ("Italian", 123, "Native speaker of Italian from Rome, Italy. Young woman, 25, clear, relaxed and friendly, speaking fluent Italian at a lively pace. Natural everyday speech with a hint of amused curiosity. Clean close-mic audio."),
     "en-male": ("English", 9, "Young English-speaking man. Native speaker with a clear, neutral American accent. Crisp, upbeat, casual speech at a lively pace, with a natural smile. High quality recording."),
     "en-female": ("English", 123, "Young English-speaking woman. Native speaker with a clear, neutral American accent. Relaxed, friendly, curious delivery at a lively pace. Clean close-mic audio."),

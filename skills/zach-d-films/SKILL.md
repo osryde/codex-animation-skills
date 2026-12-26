@@ -18,7 +18,7 @@ description: Makes a 3D cartoon "what if" explainer short (9:16) in the style of
 A worked example comes with it: `engine/` is a finished 29.5 s short, "Could ancient armour stop a bullet?" (9 shots: a gun shot, a slow-motion bullet flattening on a vest, a sword on chain mail, a mace on plate with a red ripple, an archer, an arrow and a scream, a bullet through two stands). It ships without its voiceover, so you bring a voice. Not affiliated with Zack D. Films; "the style" means the format: a question, a misconception, a "But" twist, building examples and a payoff.
 
 ## First use
-Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged. For Italian narration, write the script and captions in Italian and pass `if_sara` or `im_nicola` as the first argument to `tts_kokoro.py`.
+Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged. Match the narration and captions to the requested language. For Italian with Kokoro, pass `if_sara` or `im_nicola` as the first argument to `tts_kokoro.py`.
 ```bash
 SKILL_DIR="$(cd "<base directory of this skill>" && pwd -P)"
 KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],"..","..","kit")))' "$SKILL_DIR")
@@ -27,7 +27,12 @@ KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],
 PY="$KIT/.venv/bin/python"
 ```
 Needs ffmpeg, Node and Python 3.10–3.13 for the voice tools. It renders with WebGL in headless Chrome: about 0.2 to 0.5 s a frame on a Mac, a few minutes for a short. On a machine without a usable GPU, set `GL=swiftshader` (much slower).
-For Qwen3-TTS on Apple Silicon, also run `bash "$KIT/setup.sh" --qwen`; it uses `"$KIT/.venv/qwen/bin/python"` instead of `$PY`.
+
+### Qwen3-TTS on Apple Silicon
+
+Run `bash "$KIT/setup.sh" --qwen` once if needed. From the project folder, run `"$KIT/.venv/qwen/bin/python" "$KIT/tts_qwen.py" --voice it-male` for Italian male narration. For other voices, substitute `it-female`, `en-male` or `en-female` as requested. Use `$PY` for word timings.
+
+The `it-male` preset uses a radio voice with seed 61. When drafting Italian narration, end statements with periods, keep question marks for questions and reserve exclamation marks for strong emphasis. Preserve the user's wording and punctuation. Listen for a clear finish to each statement, especially the last one, before timing captions.
 
 ### On Windows
 `python3` is often the Microsoft Store stub and the venv lives in `Scripts\`, so use this instead (PowerShell):
@@ -58,7 +63,7 @@ In the steps below: use `python` (or `py`) where it says `python3`; for step 2 u
    cp -R "$SKILL_DIR/engine" <project> && ln -s "$KIT/node_modules" <project>/node_modules
    ```
    Write the script into `<project>/script.json` as a list of sentences.
-3. **Voice.** Best is the user's own recording; convert it with `ffmpeg -i <take> -ac 1 -ar 44100 <project>/audio/vo.wav`. Otherwise, from the project, Kokoro: `"$PY" "$SKILL_DIR/../stick-figure/engine/tools/tts_kokoro.py" [voice] [speed]` (defaults `am_michael 1.12`; also `af_heart`, `am_adam`, `bm_george`) writes `audio/vo_kokoro.wav`. For Qwen3-TTS on Apple Silicon, use `"$KIT/.venv/qwen/bin/python" "$KIT/tts_qwen.py" --voice en-female` (or `it-male`, `it-female` or `en-male`); it writes `audio/vo_qwen.wav`. Copy the chosen take to `audio/vo.wav`. For the browser preview only, also save it as `audio.m4a` (`main.js` plays that file).
+3. **Voice.** Best is the user's own recording; convert it with `ffmpeg -i <take> -ac 1 -ar 44100 <project>/audio/vo.wav`. Otherwise, from the project, Kokoro: `"$PY" "$SKILL_DIR/../stick-figure/engine/tools/tts_kokoro.py" [voice] [speed]` (defaults `am_michael 1.12`; also `af_heart`, `am_adam`, `bm_george`) writes `audio/vo_kokoro.wav`. For Qwen, follow the “Qwen3-TTS on Apple Silicon” section above to generate `audio/vo_qwen.wav`. Copy the chosen take to `audio/vo.wav`. For the browser preview only, also save it as `audio.m4a` (`main.js` plays that file).
 4. **Captions.** `"$PY" "$KIT/words.py" audio/vo.wav script.json` writes `audio/vo.words.json` (the voiceover's name with `.words.json`). Then `python3 captions.py audio/vo.words.json` prints `CAPTIONS` and `DURATION` to paste over the ones in `src/shots.js`. Set `FADES` around your "But" cut (the example dips at 6.2 s), or `[]`.
 5. **Shots.** Plan a shot every 2 to 4 s (8 to 10 for 30 s, 3 for 10 s), cutting on caption beats, the mechanism shot longest. Write one function per shot by copying the closest example, change the props, poses and camera, and list them in `SHOTS` with start and end times (delete the example functions you don't use).
    - `update(t)` must depend only on `t`: a render can start in the middle of a shot. Example shot 7 keeps state between frames and needs a workaround, so don't copy that pattern.
