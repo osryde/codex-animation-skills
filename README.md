@@ -8,7 +8,7 @@ Type `$ps2 grandma outruns the cops` in Codex and get a finished vertical animat
 
 ## What changed in this fork
 
-This fork of [Artem Novitckii’s Claude animation skills](https://github.com/artemnovitckii/claude-animation-skills) adds native Codex installation, Italian on-screen text and number formatting, and Italian narration with timed captions. You can use Kokoro or, on Apple Silicon, Qwen3-TTS VoiceDesign.
+This fork of [Artem Novitckii’s Claude animation skills](https://github.com/artemnovitckii/claude-animation-skills) adds native Codex installation, Italian on-screen text and number formatting, and English and Italian narration with timed captions. You can use Kokoro or, on Apple Silicon, Qwen3-TTS VoiceDesign.
 
 ## Install
 
@@ -18,7 +18,7 @@ This fork of [Artem Novitckii’s Claude animation skills](https://github.com/ar
 |---|---|---|---|
 | Standard | Silent animations | macOS or Linux | 3.9+ |
 | [Kokoro](#kokoro) | Standard + English and Italian voices with timed captions | macOS or Linux | 3.10–3.13 |
-| [Qwen3-TTS](#qwen3-tts) | Everything in Kokoro + customizable Italian voices | Apple Silicon Mac | Native arm64 3.11–3.13 |
+| [Qwen3-TTS](#qwen3-tts) | Everything in Kokoro + customizable English and Italian voices | Apple Silicon Mac | Native arm64 3.11–3.13 |
 
 Both voice engines run locally without an API key. Kokoro and the caption model download about 1 GB during setup. Qwen downloads another 2.2 GB the first time you generate speech.
 
@@ -75,8 +75,8 @@ The final value should read **12.500**. For narration, use `$stick-figure` or `$
 
 | Language | `$graph` number format | Kokoro | Qwen3-TTS in this fork |
 |---|---|---|---|
-| English | `en-US` (default) → 12,500 | Michael (`am_michael`, default) | — |
-| Italian | `it-IT` → 12.500 | Sara (`if_sara`), Nicola (`im_nicola`) | Male or female |
+| English | `en-US` (default) → 12,500 | Michael (`am_michael`, default) | `en-male` or `en-female` |
+| Italian | `it-IT` → 12.500 | Sara (`if_sara`), Nicola (`im_nicola`) | `it-male` or `it-female` |
 
 You can request on-screen text in other languages if the font supports them. In a `$graph` spec, `"locale": "it-IT"` changes only the number format.
 
@@ -87,7 +87,7 @@ You can request on-screen text in other languages if the font supports them. In 
 Kokoro is the default speaker. Choose Qwen when you want to describe the speaker and delivery. The installer sets up MLX in `kit/.venv/qwen/`. The first take downloads the [4-bit VoiceDesign model](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit) into the Hugging Face cache. Once cached, speech synthesis works offline.
 
 ```text
-$stick-figure Create a quiz about optical illusions in English. Use Qwen with a female voice, a curious tone, and a lively pace. Let me hear the voice before rendering.
+$stick-figure Create a quiz about optical illusions in English. Use Qwen with an English female voice, a curious tone, and a lively pace.
 ```
 
 VoiceDesign generates a voice from a description. Listen for pronunciation, pacing and missing words before rendering. If you want another take, ask Codex to change the seed.

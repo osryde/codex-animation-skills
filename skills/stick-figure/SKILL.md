@@ -27,6 +27,7 @@ KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],
 PY="$KIT/.venv/bin/python"; export NODE_PATH="$KIT/node_modules"
 ```
 Needs ffmpeg, Node and Python 3.10–3.13 for the voice tools. To see the example: `cp -r "$ENGINE/template" ~/reels/pirate && bash "$ENGINE/make.sh" ~/reels/pirate`.
+For Qwen3-TTS on Apple Silicon, also run `bash "$KIT/setup.sh" --qwen`; it uses `"$KIT/.venv/qwen/bin/python"` instead of `$PY`.
 
 ## How it fits together
 A reel is one folder:
@@ -44,7 +45,7 @@ A reel is one folder:
 1. **Script.** About 110 to 120 words for 38 to 40 seconds, one idea per sentence: a "what if" hook, the common belief, a turn on "But", examples that build, one shot that shows the mechanism, and a payoff that answers the hook. Show it to the user before animating.
 2. **Facts.** Check every claim with sources. Hedge theories ("scientists think").
 3. **Folder.** `cp -r "$ENGINE/template" <reel>`, then empty its `audio/` and replace `script.json` (and `captions.json`).
-4. **Voice.** In the folder: `"$PY" "$ENGINE/tools/tts_kokoro.py"` (free) or the user's own recording, or ElevenLabs with `ELEVENLABS_API_KEY` (`"$PY" "$ENGINE/tools/tts_elevenlabs.py" audio/vo_el.mp3`). Put the take at `audio/vo.wav` (for Kokoro, `cp audio/vo_kokoro.wav audio/vo.wav`), then `"$PY" "$ENGINE/tools/align.py" audio/vo.wav` and read the word times in `audio/words_new.json`.
+4. **Voice.** In the folder: `"$PY" "$ENGINE/tools/tts_kokoro.py"` (free), the user's own recording, or ElevenLabs with `ELEVENLABS_API_KEY` (`"$PY" "$ENGINE/tools/tts_elevenlabs.py" audio/vo_el.mp3`). For Qwen3-TTS on Apple Silicon, run `"$KIT/.venv/qwen/bin/python" "$KIT/tts_qwen.py" --voice en-female` (or `it-male`, `it-female` or `en-male`); it writes `audio/vo_qwen.wav`. Put the take at `audio/vo.wav` (for Kokoro, copy `audio/vo_kokoro.wav`; for Qwen, copy `audio/vo_qwen.wav`), then `"$PY" "$ENGINE/tools/align.py" audio/vo.wav` and read the word times in `audio/words_new.json`.
 5. **Shots.** Rewrite `web/shots.js`: about 10 to 12 setups, most 2 to 4 s, the explainer shot longer. A new idea gets a new setup. Start the hook in action on frame 1. Keep faces and key props out of the caption band (y about 1250 to 1420) and inside Instagram's safe area (x 100 to 980, y 220 to 1500).
 6. **Stills.** From the folder: `node "$ENGINE/tools/render.js" stills 1.5,4.2,9.0` writes `stills/`. Look at the busiest moments and fix them before a full render.
 7. **Sound.** Edit the cues in `audio.py` against the word times.

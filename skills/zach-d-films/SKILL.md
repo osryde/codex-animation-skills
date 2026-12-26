@@ -27,6 +27,7 @@ KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],
 PY="$KIT/.venv/bin/python"
 ```
 Needs ffmpeg, Node and Python 3.10–3.13 for the voice tools. It renders with WebGL in headless Chrome: about 0.2 to 0.5 s a frame on a Mac, a few minutes for a short. On a machine without a usable GPU, set `GL=swiftshader` (much slower).
+For Qwen3-TTS on Apple Silicon, also run `bash "$KIT/setup.sh" --qwen`; it uses `"$KIT/.venv/qwen/bin/python"` instead of `$PY`.
 
 ### On Windows
 `python3` is often the Microsoft Store stub and the venv lives in `Scripts\`, so use this instead (PowerShell):
@@ -57,7 +58,7 @@ In the steps below: use `python` (or `py`) where it says `python3`; for step 2 u
    cp -R "$SKILL_DIR/engine" <project> && ln -s "$KIT/node_modules" <project>/node_modules
    ```
    Write the script into `<project>/script.json` as a list of sentences.
-3. **Voice.** Best is the user's own recording; convert it with `ffmpeg -i <take> -ac 1 -ar 44100 <project>/audio/vo.wav`. Otherwise, from the project, the free Kokoro voice: `"$PY" "$SKILL_DIR/../stick-figure/engine/tools/tts_kokoro.py" [voice] [speed]` (defaults `am_michael 1.12`; also `af_heart`, `am_adam`, `bm_george`) writes `audio/vo_kokoro.wav`; copy it to `audio/vo.wav`. For the browser preview only, also save it as `audio.m4a` (`main.js` plays that file).
+3. **Voice.** Best is the user's own recording; convert it with `ffmpeg -i <take> -ac 1 -ar 44100 <project>/audio/vo.wav`. Otherwise, from the project, Kokoro: `"$PY" "$SKILL_DIR/../stick-figure/engine/tools/tts_kokoro.py" [voice] [speed]` (defaults `am_michael 1.12`; also `af_heart`, `am_adam`, `bm_george`) writes `audio/vo_kokoro.wav`. For Qwen3-TTS on Apple Silicon, use `"$KIT/.venv/qwen/bin/python" "$KIT/tts_qwen.py" --voice en-female` (or `it-male`, `it-female` or `en-male`); it writes `audio/vo_qwen.wav`. Copy the chosen take to `audio/vo.wav`. For the browser preview only, also save it as `audio.m4a` (`main.js` plays that file).
 4. **Captions.** `"$PY" "$KIT/words.py" audio/vo.wav script.json` writes `audio/vo.words.json` (the voiceover's name with `.words.json`). Then `python3 captions.py audio/vo.words.json` prints `CAPTIONS` and `DURATION` to paste over the ones in `src/shots.js`. Set `FADES` around your "But" cut (the example dips at 6.2 s), or `[]`.
 5. **Shots.** Plan a shot every 2 to 4 s (8 to 10 for 30 s, 3 for 10 s), cutting on caption beats, the mechanism shot longest. Write one function per shot by copying the closest example, change the props, poses and camera, and list them in `SHOTS` with start and end times (delete the example functions you don't use).
    - `update(t)` must depend only on `t`: a render can start in the middle of a shot. Example shot 7 keeps state between frames and needs a workaround, so don't copy that pattern.

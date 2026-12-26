@@ -1,4 +1,4 @@
-"""Generate one Italian take from a reel's script.json with local Qwen3 VoiceDesign."""
+"""Generate one take from a reel's script.json with local Qwen3 VoiceDesign."""
 import argparse
 import json
 import wave
@@ -9,14 +9,17 @@ from mlx_audio.tts.utils import load_model
 
 MODEL = "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit"
 VOICES = {
-    "male": (9, "Young Italian man. Native Italian speaker, neutral Italian accent. Clear and crisp speech, upbeat, casual, speaks quickly with a natural smile. High quality recording."),
-    "female": (123, "Native speaker of Italian from Rome, Italy. Young woman, 25, clear, relaxed and friendly, speaking fluent Italian at a lively pace. Natural everyday speech with a hint of amused curiosity. Clean close-mic audio."),
+    "it-male": ("Italian", 9, "Young Italian man. Native Italian speaker, neutral Italian accent. Clear and crisp speech, catchy, upbeat, casual, speaks quickly with a natural smile. High quality recording."),
+    "it-female": ("Italian", 123, "Native speaker of Italian from Rome, Italy. Young woman, 25, clear, relaxed and friendly, speaking fluent Italian at a lively pace. Natural everyday speech with a hint of amused curiosity. Clean close-mic audio."),
+    "en-male": ("English", 9, "Young English-speaking man. Native speaker with a clear, neutral American accent. Crisp, upbeat, casual speech at a lively pace, with a natural smile. High quality recording."),
+    "en-female": ("English", 123, "Young English-speaking woman. Native speaker with a clear, neutral American accent. Relaxed, friendly, curious delivery at a lively pace. Clean close-mic audio."),
 }
+VOICE_ALIASES = {"male": "it-male", "female": "it-female"}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--voice", choices=VOICES, default="male")
+    parser.add_argument("--voice", choices=(*VOICES, *VOICE_ALIASES), default="male")
     parser.add_argument("--instruct", help="Voice and delivery description")
     parser.add_argument("--seed", type=int)
     parser.add_argument("--out", type=Path, default=Path("audio/vo_qwen.wav"))
@@ -32,11 +35,11 @@ def main():
 
 
     model = load_model(MODEL)
-    seed, description = VOICES[args.voice]
+    language, seed, description = VOICES[VOICE_ALIASES.get(args.voice, args.voice)]
     mx.random.seed(seed if args.seed is None else args.seed)
     # A single generation keeps the designed speaker consistent across sentences.
     results = list(model.generate_voice_design(
-        text=" ".join(lines), instruct=args.instruct or description, language="Italian",
+        text=" ".join(lines), instruct=args.instruct or description, language=language,
     ))
     if not results:
         parser.error("Qwen generated no audio")
