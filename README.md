@@ -4,24 +4,98 @@ Type `$ps2 grandma outruns the cops` in Codex and get a finished vertical animat
 
 ![All the styles, looping: ps2, sims, roblox, anthropic, vox, low-poly, minecraft, zach-3d-films, kurzgesagt, dan-koe, stick-figure, map-route, breakdown, graph, minimalistic-graphics](docs/all-styles.gif)
 
+[Install](#install) · [Try a skill](#try-a-skill) · [Kokoro](#kokoro) · [Qwen3-TTS](#qwen3-tts) · [Styles](#the-styles) · [Troubleshooting](#troubleshooting)
+
 ## What changed in this fork
 
-Based on [Artem Novitckii’s Claude animation skills](https://github.com/artemnovitckii/claude-animation-skills).
+This fork of [Artem Novitckii’s Claude animation skills](https://github.com/artemnovitckii/claude-animation-skills) adds native Codex installation, Italian on-screen text and number formatting, and Italian narration with timed captions. You can use Kokoro or, on Apple Silicon, Qwen3-TTS VoiceDesign.
 
-- **Codex** — `./install.sh` links skills into `~/.agents/skills/` and skips existing entries.
-- **Italian** — Adds on-screen text, number formatting for `$graph` and narration with timed captions.
+## Install
+
+### 1. Choose one setup
+
+| Setup | What you get | Platform | Python |
+|---|---|---|---|
+| Standard | Silent animations | macOS or Linux | 3.9+ |
+| [Kokoro](#kokoro) | Standard + English and Italian voices with timed captions | macOS or Linux | 3.10–3.13 |
+| [Qwen3-TTS](#qwen3-tts) | Everything in Kokoro + customizable Italian voices | Apple Silicon Mac | Native arm64 3.11–3.13 |
+
+Both voice engines run locally without an API key. Kokoro and the caption model download about 1 GB during setup. Qwen downloads another 2.2 GB the first time you generate speech.
+
+### 2. Get the prerequisites and clone the repository
+
+You need Git, FFmpeg, Node.js 18+ with npm, and Python from the table above. On macOS with Homebrew, Python 3.12 works for all three options.
+
+```bash
+brew install git ffmpeg node python@3.12
+```
+
+On Linux, install the same tools with your package manager and include Python's `venv` module. For Windows, see [platform notes](#platform-notes).
+
+```bash
+git clone https://github.com/osryde/codex-animation-skills.git ~/codex-animation-skills
+cd ~/codex-animation-skills
+```
+
+### 3. Run the installer
+
+From the repository folder, **run one command** for the setup you chose. You can upgrade later by running the command for a different setup.
+
+**Standard** · Silent animations
+
+```bash
+./install.sh
+```
+
+**Kokoro** · Renderer, voices and captions
+
+```bash
+./install.sh --voice
+```
+
+**Qwen3-TTS** · Both speech engines and captions on Apple Silicon
+
+```bash
+./install.sh --qwen
+```
+
+Wait for `ready`. The installer links the skills into `~/.agents/skills/` and skips existing entries. Keep the repository in place so the links keep working.
+
+## Try a skill
+
+Open Codex in your project and type `$` to select a skill. Paste this prompt into Codex to check the renderer without downloading any voice models.
+
+```text
+$graph Show subscribers from january to april: 1200, 3400, 8900, 12500.
+```
+
+The final value should read **12.500**. For narration, use `$stick-figure` or `$zach-3d-films` (also available as `$zach-d-films`) and name the engine in your prompt.
 
 ## Supported languages
 
-Choose the language in your prompt. To switch, try `Rifai lo stesso video in italiano con la voce di Sara` or `Remake it in English with Michael’s voice`.
+| Language | `$graph` number format | Kokoro | Qwen3-TTS in this fork |
+|---|---|---|---|
+| English | `en-US` (default) → 12,500 | Michael (`am_michael`, default) | — |
+| Italian | `it-IT` → 12.500 | Sara (`if_sara`), Nicola (`im_nicola`) | Male or female |
 
-| Language | `$graph` number format | Kokoro voice examples |
-|---|---|---|
-| English | `en-US` (default) → 12,500 | Michael (`am_michael`, default) |
-| Italian | `it-IT` → 12.500 | Sara (`if_sara`), Nicola (`im_nicola`) |
+You can request on-screen text in other languages if the font supports them. In a `$graph` spec, `"locale": "it-IT"` changes only the number format.
 
-- **On-screen text** — You can request other languages too, depending on font support. In `$graph` specs, `"locale": "it-IT"` changes only the number format.
-- **Narration and timed captions** — `$stick-figure` and `$zach-3d-films` support English and Italian. The voice controls pronunciation. Run `./install.sh --voice` once for both languages, including when upgrading from the English-only timing model.
+### Qwen3-TTS
+
+> Warning: This approach requires Apple Silicon ARM
+
+Kokoro is the default speaker. Choose Qwen when you want to describe the speaker and delivery. The installer sets up MLX in `kit/.venv/qwen/`. The first take downloads the [4-bit VoiceDesign model](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit) into the Hugging Face cache. Once cached, speech synthesis works offline.
+
+```text
+$stick-figure Create a quiz about optical illusions in English. Use Qwen with a female voice, a curious tone, and a lively pace. Let me hear the voice before rendering.
+```
+
+VoiceDesign generates a voice from a description. Listen for pronunciation, pacing and missing words before rendering. If you want another take, ask Codex to change the seed.
+
+
+### Platform notes
+
+On Windows, `$zach-d-films` has a [PowerShell setup](skills/zach-d-films/SKILL.md#on-windows) using `kit\setup.ps1`. Some older quick skills have also run under Git Bash. The Bash installer targets macOS and Linux.
 
 ## The styles
 
@@ -43,23 +117,6 @@ Choose the language in your prompt. To switch, try `Rifai lo stesso video in ita
 | `$graph` | One line and one big number that counts up | `0 to 100K followers in 9 months` |
 | `$minimalistic-graphics` | Hairline steps and one white dot | `every step feels small until you look back` |
 
-## Install
-
-You need macOS or Linux with **ffmpeg**, **Node.js 18+** and **Python 3.9+**.
-
-```bash
-brew install ffmpeg node        # if you don't have them
-git clone https://github.com/osryde/codex-animation-skills.git ~/codex-animation-skills
-cd ~/codex-animation-skills && ./install.sh
-```
-
-Open Codex in your project and type `$` to select a skill. If the new skills are missing, restart Codex.
-
-- **Update:** `git pull && ./install.sh`
-- **[Voice and captions](#supported-languages)** — `./install.sh --voice` needs Python 3.10–3.13 and downloads about 1 GB. Both run locally without an API key.
-- **Windows:** `$zach-d-films` has its own PowerShell setup (`kit\setup.ps1`, see the "On Windows" section of its `SKILL.md`), and the older quick skills have been run from Git Bash. The rest is only tested on macOS and Linux.
-- **Slow downloads:** if IPv6 stalls on your network, the setup switches to IPv4 by itself. `ANIM_IPV4=1 ./install.sh` forces it.
-
 ## What to expect
 
 - **Most skills are quick.** You get an mp4 (1080x1920, 30 fps, no sound) and a contact sheet with Instagram's safe area marked. The 2D ones render in about 10 seconds, the 3D ones in about 1.5 to 2.5 minutes.
@@ -77,6 +134,7 @@ skills/stick-figure/engine/     canvas engine, voice + timing tools, make.sh, an
 skills/zach-d-films/engine/     three.js engine (people, props, effects, renderer) and the armour short as the example
 kit/anim.py                     shared: fill a template, render, snapshots, contact sheet
 kit/words.py                    word timings for a voiceover (Parakeet, on your computer)
+kit/tts_qwen.py                 VoiceDesign speech
 kit/setup.sh                    one-time setup
 ```
 
@@ -91,7 +149,7 @@ kit/setup.sh                    one-time setup
 ## Credits
 
 - [HyperFrames](https://github.com/heygen-com/hyperframes) by HeyGen renders the quick skills. [three.js](https://threejs.org) draws the 3D, [GSAP](https://gsap.com) drives the 2D animation and [Playwright](https://playwright.dev) runs the engines' headless Chrome. They are installed at setup, not included here.
-- The free voice is [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) and the word timings come from NVIDIA's Parakeet through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), both downloaded at setup.
+- Local speech uses [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) or [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) through [MLX Audio](https://github.com/Blaizzy/mlx-audio). NVIDIA's Parakeet provides word timings through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx).
 - The fonts are Inter, Inter Tight, Poppins, JetBrains Mono, Montserrat, Pixelify Sans, Newsreader, Archivo Black and Lora, all under the SIL Open Font License 1.1 (see the `OFL-*.txt` files in `kit/fonts`).
 - The map in `$vox` uses coastlines from [Natural Earth](https://www.naturalearthdata.com) and relief from NOAA's ETOPO1, both public domain.
 - The skills are named after the looks they make. They aren't affiliated with or endorsed by Sony, Electronic Arts, Roblox Corporation, Anthropic, Vox Media, Mojang, Kurzgesagt, Dan Koe or Zack D. Films, and they include no game files, logos or footage from them.

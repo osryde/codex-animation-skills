@@ -3,12 +3,18 @@
 # fetches GSAP and warms up HyperFrames. Safe to run again.
 #   bash kit/setup.sh            # enough for every quick skill and the two engines' pictures
 #   bash kit/setup.sh --voice    # also makes kit/.venv with the free voice (Kokoro) and word timings (Parakeet), ~1 GB of models
+#   bash kit/setup.sh --qwen     # voice tools plus Qwen3 VoiceDesign on Apple Silicon (Python 3.11–3.13)
 # Set ANIM_IPV4=1 to force IPv4 downloads (it is switched on by itself when IPv6 turns out to stall).
 set -euo pipefail
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+
+if [ "${1:-}" = "--qwen" ] && [ "$(uname -sm)" != "Darwin arm64" ]; then
+  echo "Qwen VoiceDesign via MLX requires Apple Silicon and native arm64 Python"
+  exit 1
+fi
 
 command -v ffmpeg >/dev/null || { echo "ffmpeg is missing. Mac: brew install ffmpeg"; exit 1; }
 # the first start of a fresh ffmpeg can take seconds (macOS scans it), longer than HyperFrames waits; start it once now
@@ -89,7 +95,7 @@ fi
 say "warming up HyperFrames (first run downloads it)"
 npx --yes hyperframes@0.8.34 --version >/dev/null 2>&1 || echo "warning: could not run hyperframes yet; the first render will retry"
 
-if [ "${1:-}" = "--voice" ] || [ "${1:-}" = "--stick" ]; then
+if [ "${1:-}" = "--qwen" ] || [ "${1:-}" = "--voice" ] || [ "${1:-}" = "--stick" ]; then
   # kokoro-onnx needs Python 3.10 to 3.13 (macOS's own python3 is 3.9)
   voice_ok() { "$1" -c 'import sys; sys.exit(0 if (3, 10) <= sys.version_info[:2] <= (3, 13) else 1)' 2>/dev/null; }
   VPY=""
@@ -113,6 +119,14 @@ if [ "${1:-}" = "--voice" ] || [ "${1:-}" = "--stick" ]; then
   fi
   "$KIT/.venv/bin/python" -m pip install -q --timeout 30 --retries 5 --upgrade pip
   "$KIT/.venv/bin/python" -m pip install -q --timeout 30 --retries 5 numpy scipy soundfile kokoro-onnx sherpa-onnx
+  if [ "${1:-}" = "--qwen" ]; then
+    Q="$KIT/.venv/qwen"
+    "$VPY" -c 'import platform, sys; sys.exit(0 if sys.version_info >= (3, 11) and platform.machine() == "arm64" else 1)' ||
+      { echo "Qwen needs native arm64 Python 3.11 to 3.13. Mac: brew install python@3.12"; exit 1; }
+    [ -x "$Q/bin/python" ] || "$VPY" -m venv "$Q"
+    "$Q/bin/python" -m pip install -q --upgrade pip
+    "$Q/bin/python" -m pip install -q "mlx-audio==0.6.13"
+  fi
   M="$KIT/models"
   mkdir -p "$M"
   say "downloading the voice and word-timing models (about 1 GB, once)"
