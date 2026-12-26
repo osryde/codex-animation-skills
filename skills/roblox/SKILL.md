@@ -1,9 +1,9 @@
 ---
 name: roblox
-description: Makes a Roblox-style 3D animation for a reel, with blocky game people. Soft rounded plastic, simple drawn faces, bright clean rooms and one-word white captions. The built-in scene is "The floor is lava, at school" - the classroom floor cracks, a kid in a blue hoodie hops desk to desk, makes the big jump to the teacher's desk, and a classmate misses and pops into six blocks. Comes with a kit of characters, faces, poses and props for new scenes. Use when the user runs /roblox or asks for a Roblox-style, blocky character or game-world story animation.
+description: Makes a Roblox-style 3D animation for a reel, with blocky game people. Soft rounded plastic, simple drawn faces, bright clean rooms and one-word white captions. The built-in scene is "The floor is lava, at school" - the classroom floor cracks, a kid in a blue hoodie hops desk to desk, makes the big jump to the teacher's desk, and a classmate misses and pops into six blocks. Comes with a kit of characters, faces, poses and props for new scenes. Use when the user runs $roblox or asks for a Roblox-style, blocky character or game-world story animation.
 ---
 
-# /roblox
+# $roblox
 
 ```
 ┌──────────────────────┐
@@ -19,9 +19,9 @@ description: Makes a Roblox-style 3D animation for a reel, with blocky game peop
 ```
 
 ## First use
-This skill's folder is the "Base directory" Claude Code shows when it loads it.
+Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged.
 ```bash
-SKILL_DIR="<base directory of this skill>"
+SKILL_DIR="$(cd "<base directory of this skill>" && pwd -P)"
 KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],"..","..","kit")))' "$SKILL_DIR")
 [ -s "$KIT/vendor/gsap.min.js" ] && [ -d "$KIT/node_modules/three" ] || bash "$KIT/setup.sh"
 ```

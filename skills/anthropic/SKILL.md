@@ -1,9 +1,10 @@
 ---
 name: anthropic
-description: Makes a quiet, film-like "locked horizon" animation for a reel, in the style of Anthropic's launch films. One curved horizon stays on exactly the same pixels while whole worlds hard-cut around it and a tiny traveller keeps walking at the same speed, then a white serif title settles on the curve. The built-in scene is "Every horizon humans have crossed": savanna, night steppe, sea, desert, polar ice, Earth from orbit, the Moon, Mars, "Keep going". Every world is a procedural shader that looks like a photograph, with no images or footage. Use when the user runs /anthropic or asks for an Anthropic-style launch film, a horizon match-cut, or calm cinematic worlds cutting around one line.
+description: >-
+  Makes a quiet, film-like "locked horizon" animation for a reel, in the style of Anthropic's launch films. One curved horizon stays on exactly the same pixels while whole worlds hard-cut around it and a tiny traveller keeps walking at the same speed, then a white serif title settles on the curve. The built-in scene is "Every horizon humans have crossed": savanna, night steppe, sea, desert, polar ice, Earth from orbit, the Moon, Mars, "Keep going". Every world is a procedural shader that looks like a photograph, with no images or footage. Use when the user runs $anthropic or asks for an Anthropic-style launch film, a horizon match-cut, or calm cinematic worlds cutting around one line.
 ---
 
-# /anthropic
+# $anthropic
 
 ```
 ┌──────────────────────┐
@@ -19,9 +20,9 @@ description: Makes a quiet, film-like "locked horizon" animation for a reel, in 
 ```
 
 ## First use
-This skill's folder is the "Base directory" Claude Code shows when it loads it.
+Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged.
 ```bash
-SKILL_DIR="<base directory of this skill>"
+SKILL_DIR="$(cd "<base directory of this skill>" && pwd -P)"
 KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],"..","..","kit")))' "$SKILL_DIR")
 [ -s "$KIT/vendor/gsap.min.js" ] || bash "$KIT/setup.sh"
 ```

@@ -1,9 +1,10 @@
 ---
 name: low-poly
-description: Makes a PS1/N64-era low-poly 3D animation for a reel, in the style of "low poly shorts". Chunky low-resolution pixels, wobbly vertices, dithering, flat warm lighting and small yellow captions with a thin black outline. The built-in scene is a train platform: a dog sits and waits, a train brakes in and pulls away, and he is still there in the snow. Use when the user runs /low-poly or asks for a low-poly, PS1-style, retro 3D or "low poly shorts" animation.
+description: >-
+  Makes a PS1/N64-era low-poly 3D animation for a reel, in the style of "low poly shorts". Chunky low-resolution pixels, wobbly vertices, dithering, flat warm lighting and small yellow captions with a thin black outline. The built-in scene is a train platform: a dog sits and waits, a train brakes in and pulls away, and he is still there in the snow. Use when the user runs $low-poly or asks for a low-poly, PS1-style, retro 3D or "low poly shorts" animation.
 ---
 
-# /low-poly
+# $low-poly
 
 ```
 ┌──────────────────────┐
@@ -17,9 +18,9 @@ description: Makes a PS1/N64-era low-poly 3D animation for a reel, in the style 
 ```
 
 ## First use
-This skill's folder is the "Base directory" Claude Code shows when it loads it.
+Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged.
 ```bash
-SKILL_DIR="<base directory of this skill>"
+SKILL_DIR="$(cd "<base directory of this skill>" && pwd -P)"
 KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],"..","..","kit")))' "$SKILL_DIR")
 [ -s "$KIT/vendor/gsap.min.js" ] && [ -d "$KIT/node_modules/three" ] || bash "$KIT/setup.sh"
 ```

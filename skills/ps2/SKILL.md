@@ -1,9 +1,9 @@
 ---
 name: ps2
-description: Makes a PlayStation-2-era game scene for a reel, like an open-world game from 2001 to 2005 on an old TV. Soft low-resolution 3D, low-poly people and cars with painted textures, neon on wet streets, thick night fog, interlace lines and a game HUD (radar, wanted stars, a button prompt, a big gold title). The built-in scene is a police chase - a grandma in a beige sedan drifts round a corner, two police cars miss it and plough into a fruit stall, MISSION PASSED. Use when the user runs /ps2 or asks for a PS2-style, early-2000s game, sixth-generation console, "wanted level" or "mission passed" animation.
+description: Makes a PlayStation-2-era game scene for a reel, like an open-world game from 2001 to 2005 on an old TV. Soft low-resolution 3D, low-poly people and cars with painted textures, neon on wet streets, thick night fog, interlace lines and a game HUD (radar, wanted stars, a button prompt, a big gold title). The built-in scene is a police chase - a grandma in a beige sedan drifts round a corner, two police cars miss it and plough into a fruit stall, MISSION PASSED. Use when the user runs $ps2 or asks for a PS2-style, early-2000s game, sixth-generation console, "wanted level" or "mission passed" animation.
 ---
 
-# /ps2
+# $ps2
 
 ```
 ┌──────────────────────┐
@@ -18,9 +18,9 @@ description: Makes a PlayStation-2-era game scene for a reel, like an open-world
 ```
 
 ## First use
-This skill's folder is the "Base directory" Claude Code shows when it loads it.
+Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged.
 ```bash
-SKILL_DIR="<base directory of this skill>"
+SKILL_DIR="$(cd "<base directory of this skill>" && pwd -P)"
 KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],"..","..","kit")))' "$SKILL_DIR")
 [ -s "$KIT/vendor/gsap.min.js" ] && [ -d "$KIT/node_modules/three" ] || bash "$KIT/setup.sh"
 ```
@@ -117,7 +117,7 @@ Two rules: every position comes from `t` alone (no running totals, no `rnd()` in
 
 ## Taste
 - An ordinary person doing something absurdly serious. One gag, one crash, one title.
-- The look is soft, not pixelated: blurry textures, light in patches, fog, a faint ghost behind fast things. Hard pixels and wobbly corners are `/low-poly`.
+- The look is soft, not pixelated: blurry textures, light in patches, fog, a faint ghost behind fast things. Hard pixels and wobbly corners are `$low-poly`.
 - Keep the camera low and close, and put something bright on the wet ground.
 - Draw your own city, people and shop names. Don't use a real game's title, logo, map, font or characters.
 - Nobody gets hurt: fruit, boxes and hubcaps fly, people jump aside.

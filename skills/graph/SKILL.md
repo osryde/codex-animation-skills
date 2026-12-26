@@ -1,9 +1,9 @@
 ---
 name: graph
-description: Makes a minimal line-graph animation for a reel. A smooth black line draws itself on white (or white on black) while one big number counts up with the tip, then lands on the final value. Use when the user runs /graph or asks for a growth chart, a "0 to 100K" number animation or an animated stat.
+description: Makes a minimal line-graph animation for a reel. A smooth black line draws itself on white (or white on black) while one big number counts up with the tip, then lands on the final value. Use when the user runs $graph or asks for a growth chart, a "0 to 100K" number animation or an animated stat.
 ---
 
-# /graph
+# $graph
 
 ```
 ┌──────────────────────┐
@@ -18,9 +18,9 @@ description: Makes a minimal line-graph animation for a reel. A smooth black lin
 ```
 
 ## First use
-This skill's folder is the "Base directory" Claude Code shows when it loads it.
+Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged.
 ```bash
-SKILL_DIR="<base directory of this skill>"
+SKILL_DIR="$(cd "<base directory of this skill>" && pwd -P)"
 KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],"..","..","kit")))' "$SKILL_DIR")
 [ -s "$KIT/vendor/gsap.min.js" ] || bash "$KIT/setup.sh"
 ```
@@ -46,6 +46,7 @@ Needs ffmpeg and Node.
 ```
 - **`values`**: 2 or more numbers, 0 or above. The highest one touches the top gridline.
 - **`labels`** (optional): one per value, shown under the axis. More than 12 shows every other one.
+- **`locale`** (optional): use `it-IT` for Italian numbers or `en-US` (default).
 - **`final`** (optional): the number the count lands on. The count is the value under the tip times `final / last value`, so you can give `values` in thousands and `final` in full. Leave it out to count in the units of `values`.
 - **`prefix`**, **`suffix`**, **`decimals`**: `"$"`, `"%"`, `" kg"`, and so on. The number shrinks itself if it gets long.
 - **`dark`**: white line on black.

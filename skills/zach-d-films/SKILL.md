@@ -1,9 +1,9 @@
 ---
 name: zach-d-films
-description: Makes a 3D cartoon "what if" explainer short (9:16) in the style of Zack D. Films-type videos, entirely in code with three.js. Procedural cartoon people, props and effects, a blue studio sky, slow-motion impacts, a red force-ripple overlay, quick whip cuts and 1 to 3 word captions timed to the voiceover. Use when the user runs /zach-d-films or asks for a 3D cartoon explainer, a "could X stop Y" or "what if" short with characters and props.
+description: Makes a 3D cartoon "what if" explainer short (9:16) in the style of Zack D. Films-type videos, entirely in code with three.js. Procedural cartoon people, props and effects, a blue studio sky, slow-motion impacts, a red force-ripple overlay, quick whip cuts and 1 to 3 word captions timed to the voiceover. Use when the user runs $zach-d-films or asks for a 3D cartoon explainer, a "could X stop Y" or "what if" short with characters and props.
 ---
 
-# /zach-d-films
+# $zach-d-films
 
 ```
 ┌──────────────────────┐
@@ -18,22 +18,22 @@ description: Makes a 3D cartoon "what if" explainer short (9:16) in the style of
 A worked example comes with it: `engine/` is a finished 29.5 s short, "Could ancient armour stop a bullet?" (9 shots: a gun shot, a slow-motion bullet flattening on a vest, a sword on chain mail, a mace on plate with a red ripple, an archer, an arrow and a scream, a bullet through two stands). It ships without its voiceover, so you bring a voice. Not affiliated with Zack D. Films; "the style" means the format: a question, a misconception, a "But" twist, building examples and a payoff.
 
 ## First use
-This skill's folder is the "Base directory" Claude Code shows when it loads it.
+Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged. For Italian narration, write the script and captions in Italian and pass `if_sara` or `im_nicola` as the first argument to `tts_kokoro.py`.
 ```bash
-SKILL_DIR="<base directory of this skill>"
+SKILL_DIR="$(cd "<base directory of this skill>" && pwd -P)"
 KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],"..","..","kit")))' "$SKILL_DIR")
 [ -d "$KIT/node_modules/playwright" ] || bash "$KIT/setup.sh"
-[ -x "$KIT/.venv/bin/python" ] && [ -d "$KIT/models" ] || bash "$KIT/setup.sh" --voice   # word timings + free voice, ~1 GB once
+[ -x "$KIT/.venv/bin/python" ] && [ -s "$KIT/models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/tokens.txt" ] || bash "$KIT/setup.sh" --voice   # word timings + free voice, ~1 GB once
 PY="$KIT/.venv/bin/python"
 ```
-Needs ffmpeg, Node and Python 3.9+. It renders with WebGL in headless Chrome: about 0.2 to 0.5 s a frame on a Mac, a few minutes for a short. On a machine without a usable GPU, set `GL=swiftshader` (much slower).
+Needs ffmpeg, Node and Python 3.10–3.13 for the voice tools. It renders with WebGL in headless Chrome: about 0.2 to 0.5 s a frame on a Mac, a few minutes for a short. On a machine without a usable GPU, set `GL=swiftshader` (much slower).
 
 ### On Windows
 `python3` is often the Microsoft Store stub and the venv lives in `Scripts\`, so use this instead (PowerShell):
 ```powershell
 $KIT = (Resolve-Path "$SKILL_DIR\..\..\kit").Path
 if (-not (Test-Path "$KIT\node_modules\playwright")) { powershell -ExecutionPolicy Bypass -File "$KIT\setup.ps1" }
-if (-not (Test-Path "$KIT\.venv\Scripts\python.exe") -or -not (Test-Path "$KIT\models")) { powershell -ExecutionPolicy Bypass -File "$KIT\setup.ps1" -Voice }
+if (-not (Test-Path "$KIT\.venv\Scripts\python.exe") -or -not (Test-Path "$KIT\models\sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8\tokens.txt")) { powershell -ExecutionPolicy Bypass -File "$KIT\setup.ps1" -Voice }
 $PY = "$KIT\.venv\Scripts\python.exe"
 ```
 In the steps below: use `python` (or `py`) where it says `python3`; for step 2 use

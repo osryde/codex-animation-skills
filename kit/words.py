@@ -9,10 +9,8 @@ Prints one sentence per line as word@seconds and writes <voiceover name>.words.j
 With a script, the words are spelled as in the script; the timings still come from the audio.
 """
 import difflib
-import glob
 import json
 import os
-import re
 import subprocess
 import sys
 
@@ -24,10 +22,9 @@ SR = 16000
 
 def recognizer():
     import sherpa_onnx
-    d = glob.glob(os.path.join(KIT, 'models', 'sherpa-onnx-nemo-parakeet*'))
-    if not d:
+    d = os.path.join(KIT, 'models', 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8')
+    if not os.path.isfile(os.path.join(d, 'tokens.txt')):
         sys.exit(f'the word-timing model is missing: run  bash "{KIT}/setup.sh" --voice')
-    d = d[0]
     return sherpa_onnx.OfflineRecognizer.from_transducer(
         encoder=f'{d}/encoder.int8.onnx', decoder=f'{d}/decoder.int8.onnx', joiner=f'{d}/joiner.int8.onnx',
         tokens=f'{d}/tokens.txt', model_type='nemo_transducer')
@@ -57,7 +54,7 @@ def recognise(a):
 
 def follow_script(heard, script):
     """respell the heard words as the script has them, keeping the heard timings"""
-    norm = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())  # noqa: E731
+    norm = lambda w: ''.join(c for c in w.casefold() if c.isalnum())  # noqa: E731
     sw = script.split()
     sm = difflib.SequenceMatcher(a=[norm(w) for w in sw], b=[norm(w[0]) for w in heard], autojunk=False)
     start = [None] * len(sw)
@@ -94,7 +91,7 @@ def main():
     path = sys.argv[1]
     script = None
     if len(sys.argv) > 2:
-        raw = open(sys.argv[2]).read()
+        raw = open(sys.argv[2], encoding='utf-8').read()
         script = ' '.join(json.loads(raw)) if sys.argv[2].endswith('.json') else raw
     ws = timings(path, script)
     out = os.path.splitext(path)[0] + '.words.json'

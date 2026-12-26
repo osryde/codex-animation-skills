@@ -1,9 +1,9 @@
 ---
 name: sims
-description: Makes a 2004 life-sim game scene for a reel, in the style of The Sims. A house with the walls cut away seen from above, striped wallpaper, a slightly stiff game person with painted clothes and a floating crystal over the head, glossy blue need bars and a pop-up game message. The built-in scene is a Sim making toast, the toaster erupts, the crystal flips from green to red and the needs crash. Rendered with three.js, every texture drawn in code. Use when the user runs /sims or asks for a Sims-style, life-sim or 2000s PC game animation, or "my life as a Sims game".
+description: Makes a 2004 life-sim game scene for a reel, in the style of The Sims. A house with the walls cut away seen from above, striped wallpaper, a slightly stiff game person with painted clothes and a floating crystal over the head, glossy blue need bars and a pop-up game message. The built-in scene is a Sim making toast, the toaster erupts, the crystal flips from green to red and the needs crash. Rendered with three.js, every texture drawn in code. Use when the user runs $sims or asks for a Sims-style, life-sim or 2000s PC game animation, or "my life as a Sims game".
 ---
 
-# /sims
+# $sims
 
 ```
 ┌──────────────────────┐
@@ -18,9 +18,9 @@ description: Makes a 2004 life-sim game scene for a reel, in the style of The Si
 ```
 
 ## First use
-This skill's folder is the "Base directory" Claude Code shows when it loads it.
+Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged.
 ```bash
-SKILL_DIR="<base directory of this skill>"
+SKILL_DIR="$(cd "<base directory of this skill>" && pwd -P)"
 KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],"..","..","kit")))' "$SKILL_DIR")
 [ -s "$KIT/vendor/gsap.min.js" ] && [ -d "$KIT/node_modules/three" ] || bash "$KIT/setup.sh"
 ```

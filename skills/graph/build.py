@@ -10,10 +10,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'kit'))
 import anim  # noqa: E402
 
-DEFAULTS = {'label': '', 'values': None, 'labels': [], 'final': None, 'prefix': '', 'suffix': '', 'decimals': 0, 'dark': False}
+DEFAULTS = {'label': '', 'values': None, 'labels': [], 'final': None, 'prefix': '', 'suffix': '', 'decimals': 0, 'dark': False, 'locale': 'en-US'}
 
 
 def check(spec):
+    if spec['locale'] not in ('en-US', 'it-IT'):
+        sys.exit('spec: "locale" must be en-US or it-IT')
     v = spec['values']
     if not isinstance(v, list) or len(v) < 2 or not all(isinstance(x, (int, float)) and x >= 0 for x in v):
         sys.exit('spec: "values" needs 2 or more numbers, all 0 or above')

@@ -1,9 +1,9 @@
 ---
 name: vox
-description: Makes a Vox style paper-collage explainer shot for a reel. A real desk with a folded paper map, halftone black-and-white cut-outs with white scissor edges and soft shadows, flat yellow, red yarn, bold label strips and a serif headline that gets a highlighter swipe, all moved in stop motion. The built-in scene is "Why planes avoid Tibet", where the plateau pops up like a pop-up book and throws the plane off its route. Use when the user runs /vox or asks for a Vox-style animation, a paper collage or cut-out explainer, a map explainer with a red route, or a "why does X" editorial shot.
+description: Makes a Vox style paper-collage explainer shot for a reel. A real desk with a folded paper map, halftone black-and-white cut-outs with white scissor edges and soft shadows, flat yellow, red yarn, bold label strips and a serif headline that gets a highlighter swipe, all moved in stop motion. The built-in scene is "Why planes avoid Tibet", where the plateau pops up like a pop-up book and throws the plane off its route. Use when the user runs $vox or asks for a Vox-style animation, a paper collage or cut-out explainer, a map explainer with a red route, or a "why does X" editorial shot.
 ---
 
-# /vox
+# $vox
 
 ```
 ┌──────────────────────┐
@@ -20,9 +20,9 @@ description: Makes a Vox style paper-collage explainer shot for a reel. A real d
 ```
 
 ## First use
-This skill's folder is the "Base directory" Claude Code shows when it loads it.
+Use the directory containing this SKILL.md as the base directory. Write on-screen text in the requested language, including Italian. Keep spec keys unchanged.
 ```bash
-SKILL_DIR="<base directory of this skill>"
+SKILL_DIR="$(cd "<base directory of this skill>" && pwd -P)"
 KIT=$(python3 -c 'import os,sys;print(os.path.realpath(os.path.join(sys.argv[1],"..","..","kit")))' "$SKILL_DIR")
 [ -s "$KIT/vendor/gsap.min.js" ] && [ -d "$KIT/node_modules/three" ] || bash "$KIT/setup.sh"
 ```
